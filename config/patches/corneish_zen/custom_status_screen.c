@@ -15,6 +15,7 @@
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 LV_IMG_DECLARE(zenlogo);
+LV_IMG_DECLARE(zenlogo_mirror);
 LV_IMG_DECLARE(layers2);
 
 #if IS_ENABLED(CONFIG_CUSTOM_WIDGET_BATTERY_STATUS)
@@ -66,11 +67,16 @@ lv_obj_t *zmk_display_status_screen() {
     lv_obj_align(zmk_widget_layer_status_obj(&layer_status_widget), LV_ALIGN_BOTTOM_MID, 0, -5);
 #endif
 
-    /* Custom logo below BT status: right half always; left half when layer widget is off. */
+    /* Custom logo below BT status: right half always; left half when layer widget is off.
+     * Right half uses a horizontal mirror so the pair book-matches across the split. */
 #if !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL) || !IS_ENABLED(CONFIG_CUSTOM_WIDGET_LAYER_STATUS)
     lv_obj_t *zenlogo_icon;
     zenlogo_icon = lv_img_create(screen);
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     lv_img_set_src(zenlogo_icon, &zenlogo);
+#else
+    lv_img_set_src(zenlogo_icon, &zenlogo_mirror);
+#endif
     lv_obj_align(zenlogo_icon, LV_ALIGN_BOTTOM_MID, 0, -5);
 #endif
 
